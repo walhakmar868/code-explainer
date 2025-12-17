@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Code Explainer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Code Explainer</h1>
+            <p>Paste your code snippet below and get an instant explanation.</p>
+        </header>
+
+        <main>
+            <div class="input-section">
+                <textarea id="codeInput" placeholder="// Paste your code here..."></textarea>
+                <button id="explainBtn" onclick="explainCode()">
+                    <span>Explain Code</span>
+                    <div class="loader"></div>
+                </button>
+            </div>
+
+            <div class="output-section">
+                <div id="explanationOutput" class="markdown-body">
+                    <p class="placeholder-text">The explanation will appear here...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        async function explainCode() {
+            const codeInput = document.getElementById('codeInput');
+            const explainBtn = document.getElementById('explainBtn');
+            const outputDiv = document.getElementById('explanationOutput');
+            const code = codeInput.value.trim();
+
+            if (!code) {
+                alert("Please enter some code first.");
+                return;
+            }
+
+            // UI Loading State
+            explainBtn.classList.add('loading');
+            explainBtn.disabled = true;
+            outputDiv.innerHTML = '<p class="placeholder-text">Analyzing your code...</p>';
+
+            try {
+                const response = await fetch('/api/explain', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ code: code })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+
+                const data = await response.json();
+                // Render Markdown
+                outputDiv.innerHTML = marked.parse(data.explanation);
+
+            } catch (error) {
+                console.error('Error:', error);
+                outputDiv.innerHTML = '<p class="error-text">Failed to get explanation. Please check the backend or your API key.</p>';
+            } finally {
+                explainBtn.classList.remove('loading');
+                explainBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
